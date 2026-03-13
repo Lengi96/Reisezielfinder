@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Continent {
+  EUROPE
+  AFRICA
+  ASIA
+  NORTH_AMERICA
+}
+
+enum BudgetLevel {
+  LOW
+  MID
+  PREMIUM
+}
+
+enum FlightDuration {
+  SHORT
+  MEDIUM
+  LONG
+}
+
+enum ClimateProfile {
+  MILD
+  WARM
+  HOT
+}
+
+enum Month {
+  JAN
+  FEB
+  MAR
+  APR
+  MAY
+  JUN
+  JUL
+  AUG
+  SEP
+  OCT
+  NOV
+  DEC
+}
+
+enum TravelStyle {
+  BACKPACKING
+  MIXED
+  COMFORT
+}
+
+enum TripType {
+  BEACH
+  NATURE
+  CITY
+  ADVENTURE
+  ROADTRIP
+  CULTURE
+}
+
+enum TravelGroup {
+  SOLO
+  COUPLE
+  FRIENDS
+}
+
+enum SafetyLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum VisaComplexity {
+  EASY
+  MODERATE
+  COMPLEX
+}
+
+enum OvertourismLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TimezoneShiftLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TravelIntensity {
+  RELAXED
+  BALANCED
+  PACKED
+}
+
+enum MobilityPreference {
+  NO_CAR_PREFERRED
+  RENTAL_CAR_OKAY
+}
+
+model Destination {
+  id                        String                 @id @default(cuid())
+  slug                      String                 @unique
+  name                      String
+  country                   String
+  continent                 Continent
+  region                    String
+  latitude                  Float
+  longitude                 Float
+  summary                   String
+  budgetLevel               BudgetLevel
+  avgBudgetMin              Int
+  avgBudgetMax              Int
+  idealNightsMin            Int
+  idealNightsMax            Int
+  flightDurationFromGermany FlightDuration
+  directFlightPossible      Boolean
+  climateProfile            ClimateProfile
+  bestMonths                Month[]
+  rainyMonths               Month[]
+  travelStyles              TravelStyle[]
+  tripTypes                 TripType[]
+  travelGroupFit            TravelGroup[]
+  safetyLevel               SafetyLevel
+  visaComplexity            VisaComplexity
+  overtourismLevel          OvertourismLevel
+  requiresCar               Boolean
+  nightlifeLevel            Int
+  hikingLevel               Int
+  beachLevel                Int
+  cultureLevel              Int
+  foodLevel                 Int
+  relaxationLevel           Int
+  familyFriendliness        Int
+  timezoneShiftLevel        TimezoneShiftLevel
+  euMember                  Boolean
+  notes                     String?
+  createdAt                 DateTime               @default(now())
+  updatedAt                 DateTime               @updatedAt
+  highlights                DestinationHighlight[]
+  tradeoffs                 DestinationTradeoff[]
+  recommendationLogs        RecommendationLog[]
+}
+
+model DestinationHighlight {
+  id            String      @id @default(cuid())
+  destinationId String
+  title         String
+  description   String
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+}
+
+model DestinationTradeoff {
+  id            String      @id @default(cuid())
+  destinationId String
+  title         String
+  description   String
+  severity      Int         @default(1)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@index([destinationId])
+}
+
+model RecommendationLog {
+  id                    String       @id @default(cuid())
+  destinationId         String?
+  submittedAt           DateTime     @default(now())
+  source                String       @default("web")
+  normalizedPreferences Json
+  responseSnapshot      Json
+  destination           Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([destinationId])
+}

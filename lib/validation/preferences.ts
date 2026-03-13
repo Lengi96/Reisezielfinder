@@ -1,0 +1,68 @@
+import { z } from "zod";
+
+import {
+  climateProfileValues,
+  continentValues,
+  flightDurationValues,
+  mobilityPreferenceValues,
+  rainySeasonPreferenceValues,
+  travelGroupValues,
+  travelIntensityValues,
+  travelStyleValues,
+  tripTypeValues,
+  visaComplexityValues,
+} from "@/lib/travel";
+
+export const preferenceSchema = z.object({
+  month: z.enum(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]),
+  nights: z.number().int().min(3).max(14),
+  budgetPerPerson: z.number().int().min(400).max(4500),
+  travelStyle: z.enum(travelStyleValues),
+  tripTypes: z.array(z.enum(tripTypeValues)).min(1).max(4),
+  travelGroup: z.enum(travelGroupValues),
+  flightTolerance: z.enum(flightDurationValues),
+  climatePreference: z.enum(climateProfileValues),
+  rainySeasonPreference: z.enum(rainySeasonPreferenceValues),
+  continent: z.enum(continentValues).optional(),
+  country: z.string().trim().min(2).max(64).optional(),
+  directFlightPreferred: z.boolean().default(false),
+  longHaulOkay: z.boolean().default(false),
+  relaxationActivityBalance: z.number().min(0).max(100).default(50),
+  foodImportant: z.boolean().default(false),
+  nightlifeImportant: z.boolean().default(false),
+  outdoorImportant: z.boolean().default(false),
+  avoidOvertourism: z.boolean().default(false),
+  euPreferred: z.boolean().default(false),
+  lowTimezoneShiftPreferred: z.boolean().default(false),
+  familyFriendlyQuietPreferred: z.boolean().default(false),
+  visaComplexityTolerance: z.enum(visaComplexityValues).default("MODERATE"),
+  mobilityPreference: z.enum(mobilityPreferenceValues).default("NO_CAR_PREFERRED"),
+  travelIntensity: z.enum(travelIntensityValues).default("BALANCED"),
+});
+
+export type PreferenceInput = z.infer<typeof preferenceSchema>;
+
+export const defaultPreferences: PreferenceInput = {
+  month: "SEP",
+  nights: 7,
+  budgetPerPerson: 1400,
+  travelStyle: "MIXED",
+  tripTypes: ["BEACH", "NATURE"],
+  travelGroup: "COUPLE",
+  flightTolerance: "MEDIUM",
+  climatePreference: "WARM",
+  rainySeasonPreference: "YES",
+  directFlightPreferred: false,
+  longHaulOkay: false,
+  relaxationActivityBalance: 58,
+  foodImportant: true,
+  nightlifeImportant: false,
+  outdoorImportant: true,
+  avoidOvertourism: false,
+  euPreferred: false,
+  lowTimezoneShiftPreferred: false,
+  familyFriendlyQuietPreferred: false,
+  visaComplexityTolerance: "MODERATE",
+  mobilityPreference: "NO_CAR_PREFERRED",
+  travelIntensity: "BALANCED",
+};
